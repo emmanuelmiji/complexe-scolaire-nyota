@@ -1,0 +1,8 @@
+{
+  "name": "complexe-scolaire-nyota",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [{ "binding": "NYOTA", "id": "7c6051c585cb46188e5e76739ca57edd" }],
+  "keep_vars": true
+}
