@@ -17,14 +17,17 @@ function decodeImage(dataUrl) {
   return { type: 'image/' + m[1], bytes: b };
 }
 
+// Code de démonstration pour la présentation. Pour la mise en service, créer le secret
+// ADMIN_CODE dans Cloudflare (ou remplacer par une vraie connexion par e-mail) : il remplace 0000.
+const codeGestion = env => env.ADMIN_CODE || '0000';
+
 async function codeOk(req, env) {
-  if (!env.ADMIN_CODE) return 'Le code de gestion n’est pas encore configuré sur le serveur.';
   const ip = req.headers.get('cf-connecting-ip') || 'x';
   const kb = 'essais:' + ip;
   const essais = parseInt((await env.NYOTA.get(kb)) || '0', 10);
   if (essais >= 8) return 'Trop d’essais. Réessayez dans 15 minutes.';
   const code = req.headers.get('x-code') || '';
-  const a = new TextEncoder().encode(code), b = new TextEncoder().encode(env.ADMIN_CODE);
+  const a = new TextEncoder().encode(code), b = new TextEncoder().encode(codeGestion(env));
   let diff = a.length ^ b.length;
   for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] || 0) ^ (b[i] || 0);
   if (diff !== 0) { await env.NYOTA.put(kb, String(essais + 1), { expirationTtl: 900 }); return 'Code incorrect.'; }
